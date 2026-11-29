@@ -11,7 +11,7 @@
 A page for the music on your Sonos speakers, and announcements on them with a chime, a
 volume for each room and quiet hours.
 
-> **Maturity: Alpha.** Does its job every day in the author's house, but hasn't been tried in many others. Expect rough edges and changes. ([The levels](https://github.com/gazoodle/casa-mia/blob/2026.11.15/docs/README.md#maturity))
+> **Maturity: Alpha.** Does its job every day in the author's house, but hasn't been tried in many others. Expect rough edges and changes. ([The levels](https://github.com/gazoodle/casa-mia/blob/2026.11.16/docs/README.md#maturity))
 
 Jukebox is meant to become one place to manage the house's music across Sonos, Spotify
 and a local library. Built so far: its page with a player for each thing playing; the
@@ -19,7 +19,7 @@ rooms and a volume for each; the queue; favourites and Sonos playlists, which yo
 look into and change; a search of the music library and Spotify; cards for your own
 dashboards; a lock that stops guests changing the music at a party; and announcements.
 
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.15/docs/screenshots/jukebox.webp" alt="Jukebox's page, headed Music: three small players, for Starman playing in the den and snug, Blue Monday on a station in the kitchen, its cover carrying the station's badge, and Feeling Good in the garden, each with pause, skip or stop, and a volume slider. Under them, the porch and this computer are listed as quiet rooms and the shed as not answering" width="800">
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox.webp" alt="Jukebox's page, headed Music: three small players, for Starman playing in the den and snug, Blue Monday on a station in the kitchen, its cover carrying the station's badge, and Feeling Good in the garden, each with pause, skip or stop, and a volume slider. Under them, the porch and this computer are listed as quiet rooms and the shed as not answering" width="800">
 
 It adds no media players. Each room stays the one entity that Home Assistant's Sonos
 integration makes, and Jukebox, the Sonos app and your dashboards all use that entity.
@@ -27,6 +27,9 @@ integration makes, and Jukebox, the Sonos app and your dashboards all use that e
 ## What you need
 
 - Home Assistant's own Sonos integration, with your speakers set up in it.
+- For Spotify, the account added to Sonos as a music service, and a Spotify developer
+  app for Jukebox to sign in with ([Songs from Spotify](#songs-from-spotify)). Spotify
+  needs the developer app's owner to have Spotify Premium.
 - Sonos S2 speakers. An announcement is played as a clip over the music, which S1
   speakers can't do. An S1 speaker is refused with a result that says so; support for
   S1 is planned.
@@ -45,9 +48,6 @@ Jukebox needs Home Assistant 2026.3.0 or later.
    download it, then restart Home Assistant.
 2. In Settings → Devices & services, choose Add integration and pick Jukebox.
 
-A search finds it once it is in HACS's default list. Until then, add
-`https://github.com/gazoodle/casa-mia-jukebox` as a custom repository of the type Integration first.
-
 ## Installing it
 
 The Casa Mia app installs the integration for you: there is nothing to download, and
@@ -57,8 +57,8 @@ you go straight to "Setting it up". Jukebox needs nothing else from Casa Mia.
 
 Jukebox is also published by itself, at
 [gazoodle/casa-mia-jukebox](https://github.com/gazoodle/casa-mia-jukebox), for a house
-without Casa Mia. Add that repository in HACS, or in Home Assistant's Marketplace
-(2026.11 and later), as a custom repository of the type Integration; its page says how.
+without Casa Mia. Search for Jukebox in HACS, or in Home Assistant's Marketplace
+(2026.11 and later), and download it; that repository's page says the rest.
 Everything in this guide works that way except the Jukebox tile on Casa Mia's own page,
 which needs the app. It is the same integration either way, so the two can meet in one
 house:
@@ -169,18 +169,24 @@ Tap a player to open it over the whole screen. There you have:
   someone else has changed the playlist since you opened it and another song is in
   that place, nothing is changed and you are told. Each heading in Favourites folds
   its section away. A playlist's tile shows the covers of the first four albums in it,
-  and is drawn again after the playlist has been changed.
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.15/docs/screenshots/jukebox-player.webp" alt="Jukebox's big player on a wide screen. On the left the cover of Starman by David Bowie, playing in the den and snug, with the place in the song, shuffle, previous, pause, next and repeat, and the volume. On the right the Queue tab: Add, Edit, Save and Clear, then eight songs, each with a handle to drag it by, its picture, title, artist and album, its length, and a cross to take it out" width="800">
+  and is drawn again after the playlist has been changed. The covers come from
+  Jukebox's [copy of the playlists](#the-copy-of-the-sonos-playlists), so showing the
+  favourites doesn't ask the speaker about every playlist each time.
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox-player.webp" alt="Jukebox's big player on a wide screen. On the left the cover of Starman by David Bowie, playing in the den and snug, with the place in the song, shuffle, previous, pause, next and repeat, and the volume. On the right the Queue tab: Add, Edit, Save and Clear, then eight songs, each with a handle to drag it by, its picture, title, artist and album, its length, and a cross to take it out" width="800">
 
 - **Edit…** (on a wide screen only, on the Queue tab and on a playlist's
   songs) opens an editor over the whole screen: the queue or the playlist on the left,
   Search and Browse on the right. The arrow at the top left, or Escape, closes it.
+  The two look alike, so the title starts with a **Playlist** or **Queue** label, and
+  the line under it says what a change there changes: a playlist's changes are kept in
+  the playlist and don't change what is playing, and the queue's change no playlist.
   - **Choosing a song:** tap a song on the left. It is shown at the top with its
     cover and its title, artist and album in full, which a row cuts short, and with
     its length, where it is from and its place in the list. Tap the cover to see it
-    large. The buttons beside it move the song to the top or the end, take it out,
-    or (in the queue) play from it. In a playlist, two more move or copy it to
-    another playlist. **Let go** unchooses it.
+    large. The buttons beside it play from it, move it to the top or the end, or take
+    it out. In a playlist, **Play from here** plays the playlist in place of the
+    room's queue, from that song, and two more buttons move or copy the song to
+    another playlist. **Done** unchooses it.
   - **Adding:** press **+** beside something on the right. With a song chosen you are
     asked whether it goes after that song, before it, or at the end; the song you
     added after is then the chosen one, so several things added one after another
@@ -202,19 +208,24 @@ Tap a player to open it over the whole screen. There you have:
   side more room. The width is remembered in that browser. Once you have moved it, a
   small round button on the bar puts it back; so does a double tap on the bar.
 
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.15/docs/screenshots/jukebox-editor.webp" alt="Jukebox's editor for the queue in the den and snug. On the left the queue's eight songs. On the right a search for moon, with songs, albums and playlists found in the music library and on Spotify. The third song of the queue is chosen, and is shown above the list with its cover, title, artist and album, and buttons to play from it, move it to the top or the end, or take it out" width="800">
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox-editor.webp" alt="Jukebox's editor for the queue in the den and snug. On the left the queue's eight songs. On the right a search for moon, with songs, albums and playlists found in the music library and on Spotify. The third song of the queue is chosen, and is shown above the list with its cover, title, artist and album, and buttons to play from it, move it to the top or the end, or take it out" width="800">
 
 - **Search:** one box searches the Sonos music library and Spotify together, and shows
   what each found under its own heading. Press **+** beside a result to play it, play
   it next or add it to the end of the queue. An album, an artist or a playlist can be
   opened to see what is in it. While the box is empty you can browse the music library
-  and Spotify instead. Spotify is searched with Jukebox's own sign-in to Spotify
-  ([Songs from Spotify](#songs-from-spotify) has the steps). What it finds is opened
-  and played through Home Assistant's
-  [Spotify integration](https://www.home-assistant.io/integrations/spotify), which
-  must be set up too, and Spotify must be linked to Sonos as a music service for its
-  music to play. If one of the two can't be searched, the player says
-  why and still shows the other's results.
+  instead. Spotify is searched, and what it finds is opened, with Jukebox's own
+  sign-in to Spotify ([Songs from Spotify](#songs-from-spotify) has the steps). The
+  speakers play it through the Spotify account added to Sonos as a music service in
+  the Sonos app. An artist found on Spotify opens to show its albums and singles, the
+  first 50, but can't be played itself. Spotify lists the songs only of the account's
+  own playlists and those it collaborates on, so anyone else's playlist can be played
+  but not opened. If one of the two can't be searched, the player says
+  why and still shows the other's results. A song that is in any Sonos playlists has a
+  line under its name saying which, such as "In Garden Party and Rainy Days". The line
+  is about that copy of the song: if the library holds a song twice, on an album and on
+  a best-of, each row names the playlists that use that copy. The playlists come from
+  Jukebox's [copy of them](#the-copy-of-the-sonos-playlists).
 
 On a phone the queue, rooms, favourites and search open as a sheet over the player. On a wide screen,
 such as a wall tablet, they sit beside it.
@@ -275,21 +286,33 @@ Until then, a library song is refused with a message that says so.
 
 Spotify plays on a phone through Spotify's own player for web pages, which runs in a
 frame of Spotify's, kept apart from Home Assistant's page. That needs a
-Spotify Premium account, a page reached over `https`, and a sign-in of Jukebox's own:
-Home Assistant's Spotify integration is a remote control, and Spotify doesn't let its
-sign-in play music.
+Spotify Premium account, a page reached over `https`, and Jukebox's own sign-in to
+Spotify. Searching Spotify, opening what it finds and the covers of songs on the radio
+use the same sign-in.
 
-1. Open your Spotify developer app, the one you made for Home Assistant's Spotify
-   integration, on Spotify's developer dashboard. Make sure **Web Playback SDK** is
-   ticked among the APIs it uses.
+1. On Spotify's developer dashboard, create an app, or open one you already have.
+   Its redirect URIs must include `https://my.home-assistant.io/redirect/oauth`, and
+   **Web API** and **Web Playback SDK** must be ticked among the APIs it uses.
 2. In Home Assistant, go to **Settings → Devices & services → Jukebox**, open the
    entry's menu and choose **Reconfigure**.
 3. The first time, Home Assistant asks for application credentials. Enter that
    developer app's client ID and client secret.
 4. Sign in on Spotify's page with the account the house uses, and agree.
 
-Search and the covers of songs on the radio use the same sign-in. They don't need
-Spotify Premium.
+Jukebox doesn't need Home Assistant's Spotify integration. If you installed it only for
+Jukebox, you can remove it. It asks Spotify what is playing every 30 seconds, and those
+requests count against the same limit as Jukebox's.
+
+Spotify limits how many requests can be made with a developer's apps, and counts all of
+one developer's apps together: Jukebox's searches, opening what it finds and the covers,
+Spotify's player on your devices, and Home Assistant's Spotify integration if it uses an
+app of the same developer. When Spotify refuses a request for that reason, it says how
+long to wait. Jukebox then asks Spotify nothing until that time, because asking during
+the wait keeps Spotify refusing, and a search says "Spotify has asked Jukebox to wait
+until 21:40, as it has had too many requests". Spotify's reason follows in brackets
+when it gives one, such as QUOTA_EXCEEDED when the quota is used up. The wait and the
+reason, as Spotify gave them, are written to Home Assistant's log once. Any other
+refusal shows Spotify's own words.
 
 Only administrators can then listen to Spotify on their own device. The page is given
 a key to the Spotify account to play with, and whoever holds it can act as that
@@ -400,8 +423,10 @@ it as a small round badge. The badge is how you tell a station from a queue.
   "Artist - Title" as the title. Jukebox tries both ways.
 - A show's name or an advert, with no artist, isn't looked up.
 - Each song is looked up once, when a speaker starts playing it, with three searches
-  sent together. The title and artist of every song your stations play are sent to
-  Spotify as searches from your account.
+  sent together. What Spotify answered, the cover or that it has none, is kept in Home
+  Assistant's storage, so the song isn't looked up again after a restart. The title and
+  artist of every song your stations play are sent to Spotify as searches from your
+  account.
 - Without that sign-in nothing changes.
 
 ### Adding a song on the radio to a playlist
@@ -427,7 +452,7 @@ song to the end of the one you choose.
 
 ## With Love it or Loathe it
 
-Where [Love it or Loathe it](https://github.com/gazoodle/casa-mia/blob/2026.11.15/docs/applets/love-or-loathe.md) is installed and watches a speaker,
+Where [Love it or Loathe it](https://github.com/gazoodle/casa-mia/blob/2026.11.16/docs/applets/love-or-loathe.md) is installed and watches a speaker,
 Jukebox works with it. The two share no settings; there is nothing to set up.
 
 - **The thumbs** are under the song's title on the big player and on the Now playing
@@ -458,7 +483,7 @@ and add the pieces you want. Each is in the card picker under "Casa Mia Jukebox"
 | **Shortcut** | One button that plays one favourite in the rooms you choose. | The favourite's name, the rooms, and optionally what the button says, an icon, and whether to play it next or add it to the end of the queue. |
 | **Now playing** | The whole player for one room, in place: artwork, controls, queue, rooms, favourites, search and the party lock. | The room. |
 
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.15/docs/screenshots/jukebox-micro.webp" alt="Five micro players side by side: a song playing, with small bars on its cover; a station that is muted, with a crossed speaker; a paused song, with the bars low and still; a quiet room, shown as a speaker; and a room that is not answering, with a red warning sign" width="600">
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox-micro.webp" alt="Five micro players side by side: a song playing, with small bars on its cover; a station that is muted, with a crossed speaker; a paused song, with the bars low and still; a quiet room, shown as a speaker; and a room that is not answering, with a red warning sign" width="600">
 
 Every card is set up with a form in the dashboard editor, with the usual Layout and
 Visibility tabs beside it; none needs YAML.
@@ -612,6 +637,53 @@ triggers:
       - nothing
 ```
 
+## The copy of the Sonos playlists
+
+The Sonos playlists live on the speakers, so a playlist deleted or emptied by mistake
+is gone, and no Home Assistant backup has it. Jukebox keeps a copy of every playlist in
+Home Assistant's own storage, in `.storage/casa_mia_jukebox.playlists`, which every Home
+Assistant backup includes. For each song it keeps the song's address and what Sonos says
+of it, which is enough to put the playlist back later. Putting one back can't be done from
+Jukebox yet.
+
+A copy that followed Sonos exactly wouldn't protect anything, so the copy keeps history:
+
+- Each playlist keeps the 5 versions it had before the one it has now. A new version is
+  kept whenever its name changes, or a song is added, taken out or moved.
+- A playlist deleted from Sonos stays in the copy, with the time it went.
+
+Sonos keeps one change number for all its playlists, which moves whenever any of them
+changes, from Jukebox or from the Sonos app. Asking for it takes a tenth of a second,
+and reading every playlist takes a few seconds. Jukebox asks for the number with each
+search, and reads the playlists again only when it has moved. It also reads them
+straight after it changes a playlist itself, in full every day at 04:00, and when Home
+Assistant starts.
+
+The **Playlists copied** sensor shows when the playlists were last copied. Its
+attributes say how many playlists and songs the copy holds, how many playlists have been
+deleted from Sonos, and the problem if the last try failed. As the copy is made at least
+once a day, a time more than a day old means the copying has stopped, and the reason is
+in Home Assistant's log as well.
+
+## The songs' pictures
+
+A song's picture comes from a speaker, which reads it out of the music file and answers
+one request at a time. Jukebox fetches each album's cover once for the whole house and
+keeps it in the `.cache/casa_mia_jukebox/pictures` folder of Home Assistant's config
+folder. Home Assistant leaves `.cache` out of its backups, so the pictures don't make
+them bigger. A cover has the same address in every room, on every device and after a
+restart, and each browser keeps it for a year.
+
+- The songs of one album share its cover, which is known by the album's name and the
+  song's artist. A song with no album name has a picture of its own.
+- A song with no picture is noted, so the speaker isn't asked about it again. A picture
+  that couldn't be fetched, because the speaker didn't answer, is asked for again the
+  next time it is shown.
+- A cover you change in your music library isn't noticed by itself. Press **Fetch the
+  pictures again** on Jukebox's device: every picture is forgotten and fetched again
+  when it is next shown, at a new address, so the browsers fetch it again too. A page
+  that is already open shows the new covers once it is reloaded.
+
 ## Limits
 
 - Sonos S2 only, for now.
@@ -642,8 +714,8 @@ These are the differences that mattered there:
 - **It does one job.** One box searches the music library and Spotify, and a tap adds
   what it found to the queue. Jukebox has no podcasts or audiobooks and keeps no
   library of its own.
-- **There is no server to run.** It is one integration, and it uses the Sonos and
-  Spotify integrations you already have, with a sign-in of its own to Spotify.
+- **There is no server to run.** It is one integration, and it uses the Sonos
+  integration you already have, with a sign-in of its own to Spotify.
 
 [Listening on your own phone](#listening-on-your-own-phone) is the exception to the
 first two: there the queue is kept by the page, and Home Assistant sends the phone its
@@ -658,7 +730,7 @@ Music Assistant is the one to use if:
 ## Part of Casa Mia
 
 Jukebox is part of [Casa Mia](https://github.com/gazoodle/casa-mia), where it is written and
-released. This repository is generated from Casa Mia 2026.11.15 (commit `64421648df`) and
+released. This repository is generated from Casa Mia 2026.11.16 (commit `cf2b470d69`) and
 isn't edited by hand, so a change to Jukebox is made in Casa Mia. A problem with it is
 reported here, in this repository's [issues](https://github.com/gazoodle/casa-mia-jukebox/issues).
 
