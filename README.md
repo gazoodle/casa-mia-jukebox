@@ -11,7 +11,7 @@
 A page for the music on your Sonos speakers, and announcements on them with a chime, a
 volume for each room and quiet hours.
 
-> **Maturity: Alpha.** Does its job every day in the author's house, but hasn't been tried in many others. Expect rough edges and changes. ([The levels](https://github.com/gazoodle/casa-mia/blob/2026.11.16/docs/README.md#maturity))
+> **Maturity: Alpha.** Does its job every day in the author's house, but hasn't been tried in many others. Expect rough edges and changes. ([The levels](https://github.com/gazoodle/casa-mia/blob/2026.11.17/docs/README.md#maturity))
 
 Jukebox is meant to become one place to manage the house's music across Sonos, Spotify
 and a local library. Built so far: its page with a player for each thing playing; the
@@ -19,7 +19,7 @@ rooms and a volume for each; the queue; favourites and Sonos playlists, which yo
 look into and change; a search of the music library and Spotify; cards for your own
 dashboards; a lock that stops guests changing the music at a party; and announcements.
 
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox.webp" alt="Jukebox's page, headed Music: three small players, for Starman playing in the den and snug, Blue Monday on a station in the kitchen, its cover carrying the station's badge, and Feeling Good in the garden, each with pause, skip or stop, and a volume slider. Under them, the porch and this computer are listed as quiet rooms and the shed as not answering" width="800">
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.17/docs/screenshots/jukebox.webp" alt="Jukebox's page, headed Music: three small players, for Starman playing in the den and snug, Blue Monday on a station in the kitchen, its cover carrying the station's badge, and Feeling Good in the garden, each with pause, skip or stop, and a volume slider. Under them, the porch and this computer are listed as quiet rooms and the shed as not answering" width="800">
 
 It adds no media players. Each room stays the one entity that Home Assistant's Sonos
 integration makes, and Jukebox, the Sonos app and your dashboards all use that entity.
@@ -172,7 +172,7 @@ Tap a player to open it over the whole screen. There you have:
   and is drawn again after the playlist has been changed. The covers come from
   Jukebox's [copy of the playlists](#the-copy-of-the-sonos-playlists), so showing the
   favourites doesn't ask the speaker about every playlist each time.
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox-player.webp" alt="Jukebox's big player on a wide screen. On the left the cover of Starman by David Bowie, playing in the den and snug, with the place in the song, shuffle, previous, pause, next and repeat, and the volume. On the right the Queue tab: Add, Edit, Save and Clear, then eight songs, each with a handle to drag it by, its picture, title, artist and album, its length, and a cross to take it out" width="800">
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.17/docs/screenshots/jukebox-player.webp" alt="Jukebox's big player on a wide screen. On the left the cover of Starman by David Bowie, playing in the den and snug, with the place in the song, shuffle, previous, pause, next and repeat, and the volume. On the right the Queue tab: Add, Edit, Save and Clear, then eight songs, each with a handle to drag it by, its picture, title, artist and album, its length, and a cross to take it out" width="800">
 
 - **Edit…** (on a wide screen only, on the Queue tab and on a playlist's
   songs) opens an editor over the whole screen: the queue or the playlist on the left,
@@ -208,7 +208,7 @@ Tap a player to open it over the whole screen. There you have:
   side more room. The width is remembered in that browser. Once you have moved it, a
   small round button on the bar puts it back; so does a double tap on the bar.
 
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox-editor.webp" alt="Jukebox's editor for the queue in the den and snug. On the left the queue's eight songs. On the right a search for moon, with songs, albums and playlists found in the music library and on Spotify. The third song of the queue is chosen, and is shown above the list with its cover, title, artist and album, and buttons to play from it, move it to the top or the end, or take it out" width="800">
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.17/docs/screenshots/jukebox-editor.webp" alt="Jukebox's editor for the queue in the den and snug. On the left the queue's eight songs. On the right a search for moon, with songs, albums and playlists found in the music library and on Spotify. The third song of the queue is chosen, and is shown above the list with its cover, title, artist and album, and buttons to play from it, move it to the top or the end, or take it out" width="800">
 
 - **Search:** one box searches the Sonos music library and Spotify together, and shows
   what each found under its own heading. Press **+** beside a result to play it, play
@@ -265,7 +265,8 @@ Some things are different from a Sonos room:
 - It plays by itself. It can't be joined to the Sonos rooms, and there is no party
   lock for it.
 - The lock screen shows the song, and its buttons, like the buttons on earbuds, play,
-  pause and skip through Jukebox's queue.
+  pause and skip through Jukebox's queue. The music carries on from song to song while
+  the device is locked.
 - A station shows its name, but not the song it is playing.
 - A login listed under **The house's own screens**, such as a wall tablet's, isn't
   offered itself as a room.
@@ -307,12 +308,37 @@ Spotify limits how many requests can be made with a developer's apps, and counts
 one developer's apps together: Jukebox's searches, opening what it finds and the covers,
 Spotify's player on your devices, and Home Assistant's Spotify integration if it uses an
 app of the same developer. When Spotify refuses a request for that reason, it says how
-long to wait. Jukebox then asks Spotify nothing until that time, because asking during
+long to wait. Jukebox then waits that long before asking again, because asking during
 the wait keeps Spotify refusing, and a search says "Spotify has asked Jukebox to wait
 until 21:40, as it has had too many requests". Spotify's reason follows in brackets
 when it gives one, such as QUOTA_EXCEEDED when the quota is used up. The wait and the
 reason, as Spotify gave them, are written to Home Assistant's log once. Any other
-refusal shows Spotify's own words.
+refusal shows Spotify's own words. The wait is kept across a restart of Home Assistant.
+
+Spotify counts its quota by groups of requests, so a refusal for the quota holds back
+only the kind of request it refused. When searches are refused, the covers of songs on
+the radio wait with them, as they are found by searching, but albums still open and
+songs from Spotify still play on phones until Spotify refuses those too. A refusal with
+no reason is for Spotify's limit over 30 seconds, which counts every request, and holds
+back everything for the short time it asks.
+
+Spotify doesn't publish how many requests its limits allow, so Jukebox counts its own
+on a device called **Spotify**, under Jukebox in **Settings**, **Devices & services**:
+
+- **Requests today** and **Requests in the last 24 hours**.
+- **Asked to wait**, shown as a problem while Spotify's wait lasts, with until when,
+  Spotify's reason and what is held back. Sensor Watch can watch it like any other
+  problem.
+- **Last refusal**: when Spotify last refused a request for too many, which kind it
+  was, and how many requests Jukebox had made in the 30 seconds, the hour and the 24
+  hours before.
+- As diagnostics, how many of each kind Jukebox has made since it began counting
+  (searches, radio covers, albums, playlists and artists opened, and songs played on
+  phones), and how many it held back during a wait.
+
+The counts are Jukebox's alone. The graph on your app's page of Spotify's developer
+dashboard (the device's **Visit** link) shows every request made with the app,
+including those of Spotify's player in a page.
 
 Only administrators can then listen to Spotify on their own device. The page is given
 a key to the Spotify account to play with, and whoever holds it can act as that
@@ -452,7 +478,7 @@ song to the end of the one you choose.
 
 ## With Love it or Loathe it
 
-Where [Love it or Loathe it](https://github.com/gazoodle/casa-mia/blob/2026.11.16/docs/applets/love-or-loathe.md) is installed and watches a speaker,
+Where [Love it or Loathe it](https://github.com/gazoodle/casa-mia/blob/2026.11.17/docs/applets/love-or-loathe.md) is installed and watches a speaker,
 Jukebox works with it. The two share no settings; there is nothing to set up.
 
 - **The thumbs** are under the song's title on the big player and on the Now playing
@@ -483,7 +509,7 @@ and add the pieces you want. Each is in the card picker under "Casa Mia Jukebox"
 | **Shortcut** | One button that plays one favourite in the rooms you choose. | The favourite's name, the rooms, and optionally what the button says, an icon, and whether to play it next or add it to the end of the queue. |
 | **Now playing** | The whole player for one room, in place: artwork, controls, queue, rooms, favourites, search and the party lock. | The room. |
 
-<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.16/docs/screenshots/jukebox-micro.webp" alt="Five micro players side by side: a song playing, with small bars on its cover; a station that is muted, with a crossed speaker; a paused song, with the bars low and still; a quiet room, shown as a speaker; and a room that is not answering, with a red warning sign" width="600">
+<img src="https://raw.githubusercontent.com/gazoodle/casa-mia/2026.11.17/docs/screenshots/jukebox-micro.webp" alt="Five micro players side by side: a song playing, with small bars on its cover; a station that is muted, with a crossed speaker; a paused song, with the bars low and still; a quiet room, shown as a speaker; and a room that is not answering, with a red warning sign" width="600">
 
 Every card is set up with a form in the dashboard editor, with the usual Layout and
 Visibility tabs beside it; none needs YAML.
@@ -730,7 +756,7 @@ Music Assistant is the one to use if:
 ## Part of Casa Mia
 
 Jukebox is part of [Casa Mia](https://github.com/gazoodle/casa-mia), where it is written and
-released. This repository is generated from Casa Mia 2026.11.16 (commit `cf2b470d69`) and
+released. This repository is generated from Casa Mia 2026.11.17 (commit `4ec8a4f952`) and
 isn't edited by hand, so a change to Jukebox is made in Casa Mia. A problem with it is
 reported here, in this repository's [issues](https://github.com/gazoodle/casa-mia-jukebox/issues).
 
